@@ -3,20 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LILOBAGS - Tote Bags Hechos a Mano</title>
+    <title>KC.Bags - Bolsos Artesanales</title>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fdf8f0',
+                            100: '#f9eddb',
+                            200: '#f2d7b6',
+                            300: '#e9bb87',
+                            400: '#df9956',
+                            500: '#d67d34',
+                            600: '#c86529',
+                            700: '#a64d23',
+                            800: '#853e22',
+                            900: '#6c341e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { scroll-behavior: smooth; }
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-in-right { animation: slideInRight 0.3s ease-out; }
+        @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        .scale-up { animation: scaleUp 0.3s ease-out; }
+        @keyframes scaleUp { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .hero-gradient {
+            background: linear-gradient(135deg, #fdf8f0 0%, #f9eddb 50%, #f2d7b6 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+        .product-image {
+            transition: transform 0.5s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6c341e 0%, #a64d23 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #853e22 0%, #c86529 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(166, 77, 35, 0.3);
+        }
+        .whatsapp-float {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
 </head>
-<body>
+<body class="font-sans">
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState } = React;
+        const { useState, useEffect, useRef } = React;
 
+        // SVG Icons
         const ShoppingCart = ({ size = 24 }) => (
-            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
             </svg>
@@ -54,11 +122,53 @@
             </svg>
         );
 
+        const Star = ({ size = 16, filled = true }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+        );
+
+        const Heart = ({ size = 20 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+        );
+
+        const Instagram = ({ size = 20 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+            </svg>
+        );
+
+        const WhatsAppIcon = () => (
+            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+            </svg>
+        );
+
+        // Notification Toast
+        const Toast = ({ message, show }) => {
+            if (!show) return null;
+            return (
+                <div className="fixed bottom-24 right-6 z-50 bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg fade-in flex items-center gap-2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    {message}
+                </div>
+            );
+        };
+
         const App = () => {
             const [cart, setCart] = useState([]);
             const [isCartOpen, setIsCartOpen] = useState(false);
             const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
             const [showCheckout, setShowCheckout] = useState(false);
+            const [toast, setToast] = useState({ show: false, message: '' });
+            const [scrolled, setScrolled] = useState(false);
+            const [activeCategory, setActiveCategory] = useState('Todos');
             const [shippingData, setShippingData] = useState({
                 nombre: '',
                 telefono: '',
@@ -68,50 +178,85 @@
                 notas: ''
             });
 
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 20);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const showToast = (message) => {
+                setToast({ show: true, message });
+                setTimeout(() => setToast({ show: false, message: '' }), 2500);
+            };
+
+            const categories = ['Todos', 'Tote Bags', 'Bolsos de Mano', 'Clutch'];
+
             const products = [
                 {
                     id: 1,
-                    name: 'Tote Bag Clásico Beige',
+                    name: 'Tote Bag Cl\u00e1sico Natural',
                     price: 85000,
+                    category: 'Tote Bags',
                     image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=500&h=500&fit=crop',
-                    description: 'Diseño minimalista y elegante'
+                    description: 'Dise\u00f1o minimalista en algod\u00f3n org\u00e1nico',
+                    rating: 4.8,
+                    reviews: 24
                 },
                 {
                     id: 2,
-                    name: 'Tote Bag Rayas Azul',
+                    name: 'Tote Bag Rayas Marineras',
                     price: 95000,
+                    category: 'Tote Bags',
                     image: 'https://images.unsplash.com/photo-1598532163257-ae3c6b2524b6?w=500&h=500&fit=crop',
-                    description: 'Patrón de rayas marineras'
+                    description: 'Patr\u00f3n cl\u00e1sico con acabado premium',
+                    rating: 4.9,
+                    reviews: 31
                 },
                 {
                     id: 3,
-                    name: 'Tote Bag Flores Tropical',
-                    price: 98000,
+                    name: 'Bolso de Mano Artesanal',
+                    price: 120000,
+                    category: 'Bolsos de Mano',
                     image: 'https://images.unsplash.com/photo-1591561954557-26941169b49e?w=500&h=500&fit=crop',
-                    description: 'Estampado floral vibrante'
+                    description: 'Tejido a mano con fibras naturales',
+                    rating: 5.0,
+                    reviews: 18
                 },
                 {
                     id: 4,
-                    name: 'Tote Bag Negro Premium',
+                    name: 'Tote Bag Negro Elegante',
                     price: 105000,
+                    category: 'Tote Bags',
                     image: 'https://images.unsplash.com/photo-1582821431062-cbb4c034dbb7?w=500&h=500&fit=crop',
-                    description: 'Elegancia atemporal'
+                    description: 'Elegancia atemporal para cada ocasi\u00f3n',
+                    rating: 4.7,
+                    reviews: 42
                 },
                 {
                     id: 5,
-                    name: 'Tote Bag Geométrico',
-                    price: 92000,
+                    name: 'Clutch Geom\u00e9trico',
+                    price: 78000,
+                    category: 'Clutch',
                     image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=500&h=500&fit=crop',
-                    description: 'Diseño moderno y abstracto'
+                    description: 'Dise\u00f1o moderno y compacto',
+                    rating: 4.6,
+                    reviews: 15
                 },
                 {
                     id: 6,
-                    name: 'Tote Bag Colorido',
+                    name: 'Bolso de Mano Colorido',
                     price: 99000,
+                    category: 'Bolsos de Mano',
                     image: 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=500&h=500&fit=crop',
-                    description: 'Multicolor lleno de vida'
+                    description: 'Multicolor, hecho con amor',
+                    rating: 4.8,
+                    reviews: 27
                 }
             ];
+
+            const filteredProducts = activeCategory === 'Todos'
+                ? products
+                : products.filter(p => p.category === activeCategory);
 
             const addToCart = (product) => {
                 const existingItem = cart.find(item => item.id === product.id);
@@ -124,6 +269,7 @@
                 } else {
                     setCart([...cart, { ...product, quantity: 1 }]);
                 }
+                showToast(`${product.name} agregado al carrito`);
             };
 
             const updateQuantity = (id, change) => {
@@ -149,30 +295,25 @@
             };
 
             const generateWhatsAppMessage = () => {
-                let message = '🛍️ *NUEVA COMPRA - LILOBAGS*\n\n';
+                let message = '*NUEVA COMPRA - KC.Bags*\n\n';
                 message += '*PRODUCTOS:*\n';
-                
                 cart.forEach(item => {
-                    message += `• ${item.name}\n`;
+                    message += `\u2022 ${item.name}\n`;
                     message += `  Cantidad: ${item.quantity}\n`;
                     message += `  Precio: $${item.price.toLocaleString('es-CO')}\n`;
                     message += `  Subtotal: $${(item.price * item.quantity).toLocaleString('es-CO')}\n\n`;
                 });
-                
                 message += `*TOTAL: $${total.toLocaleString('es-CO')}*\n\n`;
-                message += '*DATOS DE ENVÍO:*\n';
+                message += '*DATOS DE ENV\u00cdO:*\n';
                 message += `Nombre: ${shippingData.nombre}\n`;
-                message += `Teléfono: ${shippingData.telefono}\n`;
-                message += `Dirección: ${shippingData.direccion}\n`;
+                message += `Tel\u00e9fono: ${shippingData.telefono}\n`;
+                message += `Direcci\u00f3n: ${shippingData.direccion}\n`;
                 message += `Ciudad: ${shippingData.ciudad}\n`;
                 message += `Departamento: ${shippingData.departamento}\n`;
-                
                 if (shippingData.notas) {
                     message += `Notas: ${shippingData.notas}\n`;
                 }
-                
-                message += '\n📱 Adjunto comprobante de pago';
-                
+                message += '\nAdjunto comprobante de pago';
                 return encodeURIComponent(message);
             };
 
@@ -181,125 +322,186 @@
                 window.open(`https://wa.me/573216030376?text=${message}`, '_blank');
             };
 
+            const testimonials = [
+                { name: 'Maria G.', text: 'La calidad es incre\u00edble, se nota que est\u00e1 hecho con mucho amor. Totalmente recomendado.', rating: 5 },
+                { name: 'Laura P.', text: 'Mi tote bag favorito. Lo uso todos los d\u00edas y siempre recibo halagos.', rating: 5 },
+                { name: 'Andrea M.', text: 'Env\u00edo r\u00e1pido y el producto es a\u00fan m\u00e1s lindo en persona. Volver\u00e9 a comprar.', rating: 5 },
+            ];
+
             return (
-                <div className="min-h-screen bg-gray-50">
+                <div className="min-h-screen bg-brand-50">
                     {/* Header */}
-                    <header className="bg-white shadow-sm sticky top-0 z-40">
+                    <header className={`fixed top-0 w-full z-40 transition-all duration-300 ${scrolled ? 'glass-effect shadow-md' : 'bg-transparent'}`}>
                         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                             <div className="flex justify-between items-center py-4">
                                 <div className="flex items-center">
                                     <button
                                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                                        className="md:hidden mr-4"
+                                        className="md:hidden mr-4 p-1"
                                     >
                                         {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
                                     </button>
-                                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900">LILOBAGS</h1>
+                                    <h1 className="text-2xl md:text-3xl font-display font-bold text-brand-900 tracking-tight">
+                                        KC<span className="text-brand-500">.</span>Bags
+                                    </h1>
                                 </div>
                                 <nav className="hidden md:flex space-x-8">
-                                    <a href="#inicio" className="text-gray-700 hover:text-gray-900">Inicio</a>
-                                    <a href="#productos" className="text-gray-700 hover:text-gray-900">Productos</a>
-                                    <a href="#nosotros" className="text-gray-700 hover:text-gray-900">Nosotros</a>
+                                    <a href="#inicio" className="text-gray-700 hover:text-brand-600 transition font-medium">Inicio</a>
+                                    <a href="#productos" className="text-gray-700 hover:text-brand-600 transition font-medium">Productos</a>
+                                    <a href="#nosotros" className="text-gray-700 hover:text-brand-600 transition font-medium">Nosotros</a>
+                                    <a href="#testimonios" className="text-gray-700 hover:text-brand-600 transition font-medium">Rese\u00f1as</a>
                                 </nav>
                                 <button
                                     onClick={() => setIsCartOpen(true)}
-                                    className="relative p-2 hover:bg-gray-100 rounded-full"
+                                    className="relative p-2 hover:bg-brand-100 rounded-full transition"
                                 >
                                     <ShoppingCart size={24} />
                                     {cartItemsCount > 0 && (
-                                        <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                        <span className="absolute -top-1 -right-1 bg-brand-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">
                                             {cartItemsCount}
                                         </span>
                                     )}
                                 </button>
                             </div>
                             {isMobileMenuOpen && (
-                                <nav className="md:hidden pb-4 space-y-2">
-                                    <a href="#inicio" className="block text-gray-700 hover:text-gray-900">Inicio</a>
-                                    <a href="#productos" className="block text-gray-700 hover:text-gray-900">Productos</a>
-                                    <a href="#nosotros" className="block text-gray-700 hover:text-gray-900">Nosotros</a>
+                                <nav className="md:hidden pb-4 space-y-3 fade-in">
+                                    <a href="#inicio" onClick={() => setIsMobileMenuOpen(false)} className="block text-gray-700 hover:text-brand-600 font-medium py-1">Inicio</a>
+                                    <a href="#productos" onClick={() => setIsMobileMenuOpen(false)} className="block text-gray-700 hover:text-brand-600 font-medium py-1">Productos</a>
+                                    <a href="#nosotros" onClick={() => setIsMobileMenuOpen(false)} className="block text-gray-700 hover:text-brand-600 font-medium py-1">Nosotros</a>
+                                    <a href="#testimonios" onClick={() => setIsMobileMenuOpen(false)} className="block text-gray-700 hover:text-brand-600 font-medium py-1">Rese\u00f1as</a>
                                 </nav>
                             )}
                         </div>
                     </header>
 
                     {/* Hero Section */}
-                    <section id="inicio" className="bg-gradient-to-r from-amber-50 to-orange-50 py-12 md:py-20">
+                    <section id="inicio" className="hero-gradient pt-24 pb-16 md:pt-32 md:pb-24">
                         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                            <div className="text-center">
-                                <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-4">
-                                    Tote Bags Hechos a Mano
-                                </h2>
-                                <p className="text-lg md:text-xl text-gray-600 mb-8">
-                                    Desde Barranquilla con amor y dedicación
-                                </p>
-                                <a
-                                    href="#productos"
-                                    className="inline-block bg-gray-900 text-white px-8 py-3 rounded-lg hover:bg-gray-800 transition"
-                                >
-                                    Ver Colección
-                                </a>
+                            <div className="grid md:grid-cols-2 gap-8 items-center">
+                                <div className="fade-in">
+                                    <span className="inline-block bg-brand-200 text-brand-800 text-sm font-semibold px-4 py-1 rounded-full mb-4">
+                                        Hecho a mano
+                                    </span>
+                                    <h2 className="text-4xl md:text-6xl font-display font-bold text-gray-900 mb-6 leading-tight">
+                                        Bolsos con <br/>
+                                        <span className="text-brand-600">alma artesanal</span>
+                                    </h2>
+                                    <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-lg">
+                                        Cada pieza es \u00fanica, elaborada con materiales naturales y el cari\u00f1o de nuestros artesanos en Barranquilla, Colombia.
+                                    </p>
+                                    <div className="flex flex-wrap gap-4">
+                                        <a href="#productos" className="btn-primary text-white px-8 py-3 rounded-lg font-semibold inline-block">
+                                            Ver Colecci\u00f3n
+                                        </a>
+                                        <a href="#nosotros" className="border-2 border-brand-800 text-brand-800 px-8 py-3 rounded-lg font-semibold hover:bg-brand-800 hover:text-white transition inline-block">
+                                            Conoce m\u00e1s
+                                        </a>
+                                    </div>
+                                    <div className="flex gap-8 mt-10">
+                                        <div>
+                                            <p className="text-3xl font-bold text-brand-800">500+</p>
+                                            <p className="text-gray-500 text-sm">Clientes felices</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-3xl font-bold text-brand-800">100%</p>
+                                            <p className="text-gray-500 text-sm">Hecho a mano</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-3xl font-bold text-brand-800">4.9</p>
+                                            <p className="text-gray-500 text-sm">Calificaci\u00f3n</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="relative hidden md:block">
+                                    <div className="relative z-10">
+                                        <img
+                                            src="https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=600&h=700&fit=crop"
+                                            alt="Bolso artesanal KC.Bags"
+                                            className="rounded-2xl shadow-2xl w-full object-cover"
+                                            style={{ maxHeight: '500px' }}
+                                        />
+                                    </div>
+                                    <div className="absolute -bottom-4 -left-4 w-72 h-72 bg-brand-200 rounded-2xl -z-0"></div>
+                                    <div className="absolute -top-4 -right-4 w-32 h-32 bg-brand-300 rounded-full -z-0"></div>
+                                </div>
                             </div>
                         </div>
                     </section>
 
-                    {/* About Section */}
-                    <section id="nosotros" className="py-12 md:py-16 bg-white">
+                    {/* Features */}
+                    <section className="py-12 bg-white">
                         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                            <div className="grid md:grid-cols-2 gap-8 items-center">
-                                <div>
-                                    <h3 className="text-2xl md:text-3xl font-bold mb-4">Nuestra Historia</h3>
-                                    <p className="text-gray-600 mb-4">
-                                        En LILOBAGS creemos en la belleza de lo hecho a mano. Cada tote bag es cuidadosamente 
-                                        elaborado en Barranquilla por artesanos locales que ponen su corazón en cada puntada.
-                                    </p>
-                                    <p className="text-gray-600 mb-4">
-                                        Combinamos diseños modernos con técnicas clásicas para crear piezas únicas que no solo 
-                                        son funcionales, sino también una expresión de estilo personal.
-                                    </p>
-                                    <p className="text-gray-600">
-                                        Nuestros materiales son cuidadosamente seleccionados para garantizar durabilidad y 
-                                        comodidad, mientras apoyamos la economía local y el comercio justo.
-                                    </p>
-                                </div>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <img
-                                        src="https://images.unsplash.com/photo-1565043666747-69f6646db940?w=300&h=300&fit=crop"
-                                        alt="Artesanía"
-                                        className="rounded-lg shadow-md"
-                                    />
-                                    <img
-                                        src="https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=300&h=300&fit=crop"
-                                        alt="Proceso"
-                                        className="rounded-lg shadow-md mt-8"
-                                    />
-                                </div>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                                {[
+                                    { icon: '\u2728', title: 'Hecho a Mano', desc: 'Cada pieza es \u00fanica' },
+                                    { icon: '\ud83c\udf3f', title: 'Eco-friendly', desc: 'Materiales naturales' },
+                                    { icon: '\ud83d\ude9a', title: 'Env\u00edo Nacional', desc: 'A toda Colombia' },
+                                    { icon: '\u2764\ufe0f', title: 'Garant\u00eda', desc: 'Satisfacci\u00f3n total' },
+                                ].map((f, i) => (
+                                    <div key={i} className="p-4">
+                                        <span className="text-3xl mb-2 block">{f.icon}</span>
+                                        <h4 className="font-semibold text-gray-900">{f.title}</h4>
+                                        <p className="text-sm text-gray-500">{f.desc}</p>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     </section>
 
                     {/* Products Section */}
-                    <section id="productos" className="py-12 md:py-16 bg-gray-50">
+                    <section id="productos" className="py-16 md:py-20 bg-brand-50">
                         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                            <h3 className="text-2xl md:text-3xl font-bold text-center mb-12">Nuestra Colección</h3>
+                            <div className="text-center mb-12">
+                                <h3 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">Nuestra Colecci\u00f3n</h3>
+                                <p className="text-gray-600 max-w-2xl mx-auto">Descubre bolsos \u00fanicos que combinan dise\u00f1o contempor\u00e1neo con t\u00e9cnicas artesanales tradicionales.</p>
+                            </div>
+
+                            {/* Category Filter */}
+                            <div className="flex flex-wrap justify-center gap-3 mb-10">
+                                {categories.map(cat => (
+                                    <button
+                                        key={cat}
+                                        onClick={() => setActiveCategory(cat)}
+                                        className={`px-5 py-2 rounded-full text-sm font-medium transition ${
+                                            activeCategory === cat
+                                                ? 'bg-brand-800 text-white shadow-md'
+                                                : 'bg-white text-gray-600 hover:bg-brand-100 border border-gray-200'
+                                        }`}
+                                    >
+                                        {cat}
+                                    </button>
+                                ))}
+                            </div>
+
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-                                {products.map(product => (
-                                    <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
-                                        <img
-                                            src={product.image}
-                                            alt={product.name}
-                                            className="w-full h-64 object-cover"
-                                        />
+                                {filteredProducts.map(product => (
+                                    <div key={product.id} className="product-card bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 fade-in">
+                                        <div className="relative overflow-hidden">
+                                            <img
+                                                src={product.image}
+                                                alt={product.name}
+                                                className="product-image w-full h-72 object-cover"
+                                            />
+                                            <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-brand-800 text-xs font-semibold px-3 py-1 rounded-full">
+                                                {product.category}
+                                            </span>
+                                        </div>
                                         <div className="p-6">
-                                            <h4 className="text-xl font-semibold mb-2">{product.name}</h4>
-                                            <p className="text-gray-600 mb-4">{product.description}</p>
+                                            <div className="flex items-center gap-1 mb-2">
+                                                {[...Array(5)].map((_, i) => (
+                                                    <Star key={i} size={14} filled={i < Math.floor(product.rating)} />
+                                                ))}
+                                                <span className="text-xs text-gray-500 ml-1">({product.reviews})</span>
+                                            </div>
+                                            <h4 className="text-lg font-semibold mb-1 text-gray-900">{product.name}</h4>
+                                            <p className="text-gray-500 text-sm mb-4">{product.description}</p>
                                             <div className="flex justify-between items-center">
-                                                <span className="text-2xl font-bold text-gray-900">
+                                                <span className="text-2xl font-bold text-brand-800">
                                                     ${product.price.toLocaleString('es-CO')}
                                                 </span>
                                                 <button
                                                     onClick={() => addToCart(product)}
-                                                    className="bg-gray-900 text-white px-6 py-2 rounded-lg hover:bg-gray-800 transition"
+                                                    className="btn-primary text-white px-5 py-2 rounded-lg font-medium text-sm"
                                                 >
                                                     Agregar
                                                 </button>
@@ -311,32 +513,167 @@
                         </div>
                     </section>
 
+                    {/* About Section */}
+                    <section id="nosotros" className="py-16 md:py-20 bg-white">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="grid md:grid-cols-2 gap-12 items-center">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <img
+                                        src="https://images.unsplash.com/photo-1565043666747-69f6646db940?w=400&h=500&fit=crop"
+                                        alt="Artesan\u00eda"
+                                        className="rounded-2xl shadow-lg w-full h-64 object-cover"
+                                    />
+                                    <img
+                                        src="https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=400&h=500&fit=crop"
+                                        alt="Proceso artesanal"
+                                        className="rounded-2xl shadow-lg w-full h-64 object-cover mt-8"
+                                    />
+                                </div>
+                                <div>
+                                    <span className="inline-block bg-brand-200 text-brand-800 text-sm font-semibold px-4 py-1 rounded-full mb-4">
+                                        Nuestra Historia
+                                    </span>
+                                    <h3 className="text-3xl md:text-4xl font-display font-bold mb-6 text-gray-900">
+                                        Arte que llevas contigo
+                                    </h3>
+                                    <p className="text-gray-600 mb-4 leading-relaxed">
+                                        En KC.Bags creemos en la belleza de lo hecho a mano. Cada bolso es cuidadosamente
+                                        elaborado en Barranquilla por artesanos locales que ponen su coraz\u00f3n en cada puntada.
+                                    </p>
+                                    <p className="text-gray-600 mb-4 leading-relaxed">
+                                        Combinamos dise\u00f1os modernos con t\u00e9cnicas cl\u00e1sicas para crear piezas \u00fanicas que no solo
+                                        son funcionales, sino tambi\u00e9n una expresi\u00f3n de estilo personal.
+                                    </p>
+                                    <p className="text-gray-600 mb-6 leading-relaxed">
+                                        Nuestros materiales son cuidadosamente seleccionados para garantizar durabilidad y
+                                        comodidad, mientras apoyamos la econom\u00eda local y el comercio justo.
+                                    </p>
+                                    <div className="flex gap-4">
+                                        <a href="#productos" className="btn-primary text-white px-6 py-3 rounded-lg font-semibold inline-block">
+                                            Ver Productos
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Testimonials */}
+                    <section id="testimonios" className="py-16 md:py-20 bg-brand-50">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="text-center mb-12">
+                                <h3 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">Lo que dicen nuestras clientas</h3>
+                                <p className="text-gray-600">La satisfacci\u00f3n de quienes eligen KC.Bags nos motiva cada d\u00eda.</p>
+                            </div>
+                            <div className="grid md:grid-cols-3 gap-8">
+                                {testimonials.map((t, i) => (
+                                    <div key={i} className="bg-white p-6 rounded-2xl shadow-md">
+                                        <div className="flex gap-1 mb-3 text-brand-500">
+                                            {[...Array(t.rating)].map((_, j) => <Star key={j} size={16} />)}
+                                        </div>
+                                        <p className="text-gray-600 mb-4 italic">"{t.text}"</p>
+                                        <p className="font-semibold text-gray-900">{t.name}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* CTA Section */}
+                    <section className="py-16 bg-brand-800">
+                        <div className="max-w-4xl mx-auto px-4 text-center">
+                            <h3 className="text-3xl md:text-4xl font-display font-bold text-white mb-4">
+                                \u00bfLista para encontrar tu bolso ideal?
+                            </h3>
+                            <p className="text-brand-200 text-lg mb-8">
+                                Escr\u00edbenos por WhatsApp y te ayudamos a elegir el bolso perfecto para ti.
+                            </p>
+                            <a
+                                href="https://wa.me/573216030376?text=Hola%20KC.Bags!%20Me%20gustar%C3%ADa%20ver%20su%20cat%C3%A1logo"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-3 bg-green-500 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-green-600 transition shadow-lg"
+                            >
+                                <WhatsAppIcon />
+                                Cont\u00e1ctanos por WhatsApp
+                            </a>
+                        </div>
+                    </section>
+
                     {/* Footer */}
-                    <footer className="bg-gray-900 text-white py-8">
-                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                            <p className="text-lg font-semibold mb-2">LILOBAGS</p>
-                            <p className="text-gray-400">Hecho a mano en Barranquilla, Colombia</p>
-                            <p className="text-gray-400 mt-4">© 2026 LILOBAGS. Todos los derechos reservados.</p>
+                    <footer className="bg-gray-900 text-white py-12">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="grid md:grid-cols-3 gap-8 mb-8">
+                                <div>
+                                    <h4 className="text-xl font-display font-bold mb-4">KC<span className="text-brand-400">.</span>Bags</h4>
+                                    <p className="text-gray-400 leading-relaxed">Bolsos artesanales hechos con amor en Barranquilla, Colombia. Cada pieza cuenta una historia.</p>
+                                </div>
+                                <div>
+                                    <h5 className="font-semibold mb-4">Enlaces</h5>
+                                    <div className="space-y-2">
+                                        <a href="#inicio" className="block text-gray-400 hover:text-white transition">Inicio</a>
+                                        <a href="#productos" className="block text-gray-400 hover:text-white transition">Productos</a>
+                                        <a href="#nosotros" className="block text-gray-400 hover:text-white transition">Nosotros</a>
+                                        <a href="#testimonios" className="block text-gray-400 hover:text-white transition">Rese\u00f1as</a>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h5 className="font-semibold mb-4">Contacto</h5>
+                                    <div className="space-y-2 text-gray-400">
+                                        <p>Barranquilla, Colombia</p>
+                                        <p>Tel: +57 321 603 0376</p>
+                                        <a href="https://wa.me/573216030376" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-green-400 transition mt-2">
+                                            <WhatsAppIcon /> WhatsApp
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="border-t border-gray-800 pt-8 text-center text-gray-500 text-sm">
+                                <p>&copy; 2026 KC.Bags. Todos los derechos reservados.</p>
+                            </div>
                         </div>
                     </footer>
+
+                    {/* Floating WhatsApp Button */}
+                    <a
+                        href="https://wa.me/573216030376"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="whatsapp-float fixed bottom-6 right-6 z-30 bg-green-500 text-white p-4 rounded-full shadow-lg hover:bg-green-600 transition"
+                        title="Chat por WhatsApp"
+                    >
+                        <WhatsAppIcon />
+                    </a>
+
+                    {/* Toast Notification */}
+                    <Toast message={toast.message} show={toast.show} />
 
                     {/* Cart Sidebar */}
                     {isCartOpen && (
                         <>
                             <div
-                                className="fixed inset-0 bg-black bg-opacity-50 z-40"
+                                className="fixed inset-0 bg-black/50 z-40 transition-opacity"
                                 onClick={() => setIsCartOpen(false)}
                             />
-                            <div className="fixed right-0 top-0 h-full w-full sm:w-96 bg-white shadow-xl z-50 flex flex-col">
+                            <div className="fixed right-0 top-0 h-full w-full sm:w-96 bg-white shadow-2xl z-50 flex flex-col slide-in-right">
                                 <div className="p-6 border-b flex justify-between items-center">
-                                    <h3 className="text-xl font-bold">Carrito de Compras</h3>
-                                    <button onClick={() => setIsCartOpen(false)}>
+                                    <h3 className="text-xl font-display font-bold">Carrito de Compras</h3>
+                                    <button onClick={() => setIsCartOpen(false)} className="p-1 hover:bg-gray-100 rounded-full transition">
                                         <X size={24} />
                                     </button>
                                 </div>
                                 <div className="flex-1 overflow-y-auto p-6">
                                     {cart.length === 0 ? (
-                                        <p className="text-gray-500 text-center mt-8">Tu carrito está vacío</p>
+                                        <div className="text-center mt-12">
+                                            <ShoppingCart size={48} />
+                                            <p className="text-gray-500 mt-4">Tu carrito est\u00e1 vac\u00edo</p>
+                                            <button
+                                                onClick={() => setIsCartOpen(false)}
+                                                className="mt-4 text-brand-600 font-medium hover:underline"
+                                            >
+                                                Seguir comprando
+                                            </button>
+                                        </div>
                                     ) : (
                                         <div className="space-y-4">
                                             {cart.map(item => (
@@ -344,24 +681,24 @@
                                                     <img
                                                         src={item.image}
                                                         alt={item.name}
-                                                        className="w-20 h-20 object-cover rounded"
+                                                        className="w-20 h-20 object-cover rounded-lg"
                                                     />
                                                     <div className="flex-1">
                                                         <h4 className="font-semibold text-sm">{item.name}</h4>
-                                                        <p className="text-gray-600">${item.price.toLocaleString('es-CO')}</p>
+                                                        <p className="text-brand-700 font-medium">${item.price.toLocaleString('es-CO')}</p>
                                                         <div className="flex items-center gap-2 mt-2">
                                                             <button
                                                                 onClick={() => updateQuantity(item.id, -1)}
-                                                                className="p-1 hover:bg-gray-100 rounded"
+                                                                className="p-1 hover:bg-gray-100 rounded border"
                                                             >
-                                                                <Minus size={16} />
+                                                                <Minus size={14} />
                                                             </button>
-                                                            <span className="w-8 text-center">{item.quantity}</span>
+                                                            <span className="w-8 text-center font-medium">{item.quantity}</span>
                                                             <button
                                                                 onClick={() => updateQuantity(item.id, 1)}
-                                                                className="p-1 hover:bg-gray-100 rounded"
+                                                                className="p-1 hover:bg-gray-100 rounded border"
                                                             >
-                                                                <Plus size={16} />
+                                                                <Plus size={14} />
                                                             </button>
                                                             <button
                                                                 onClick={() => removeFromCart(item.id)}
@@ -379,12 +716,12 @@
                                 {cart.length > 0 && (
                                     <div className="border-t p-6">
                                         <div className="flex justify-between mb-4">
-                                            <span className="font-semibold">Total:</span>
-                                            <span className="text-2xl font-bold">${total.toLocaleString('es-CO')}</span>
+                                            <span className="font-semibold text-gray-600">Total:</span>
+                                            <span className="text-2xl font-bold text-brand-800">${total.toLocaleString('es-CO')}</span>
                                         </div>
-                                        <button 
-                                            onClick={() => setShowCheckout(true)}
-                                            className="w-full bg-gray-900 text-white py-3 rounded-lg hover:bg-gray-800 transition"
+                                        <button
+                                            onClick={() => { setShowCheckout(true); setIsCartOpen(false); }}
+                                            className="w-full btn-primary text-white py-3 rounded-lg font-semibold"
                                         >
                                             Finalizar Compra
                                         </button>
@@ -398,39 +735,39 @@
                     {showCheckout && (
                         <>
                             <div
-                                className="fixed inset-0 bg-black bg-opacity-50 z-50"
+                                className="fixed inset-0 bg-black/50 z-50"
                                 onClick={() => setShowCheckout(false)}
                             />
                             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                                <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-                                    <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
-                                        <h3 className="text-2xl font-bold">Finalizar Compra</h3>
-                                        <button onClick={() => setShowCheckout(false)}>
+                                <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto scale-up">
+                                    <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white rounded-t-2xl z-10">
+                                        <h3 className="text-2xl font-display font-bold">Finalizar Compra</h3>
+                                        <button onClick={() => setShowCheckout(false)} className="p-1 hover:bg-gray-100 rounded-full">
                                             <X size={24} />
                                         </button>
                                     </div>
-                                    
+
                                     <div className="p-6">
-                                        {/* Resumen del pedido */}
+                                        {/* Order Summary */}
                                         <div className="mb-6">
                                             <h4 className="font-semibold text-lg mb-3">Resumen del Pedido</h4>
-                                            <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+                                            <div className="bg-brand-50 rounded-xl p-4 space-y-2">
                                                 {cart.map(item => (
                                                     <div key={item.id} className="flex justify-between text-sm">
                                                         <span>{item.name} x{item.quantity}</span>
                                                         <span className="font-semibold">${(item.price * item.quantity).toLocaleString('es-CO')}</span>
                                                     </div>
                                                 ))}
-                                                <div className="border-t pt-2 flex justify-between font-bold text-lg">
+                                                <div className="border-t border-brand-200 pt-2 flex justify-between font-bold text-lg">
                                                     <span>Total:</span>
-                                                    <span>${total.toLocaleString('es-CO')}</span>
+                                                    <span className="text-brand-800">${total.toLocaleString('es-CO')}</span>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        {/* Datos de envío */}
+                                        {/* Shipping Data */}
                                         <div className="mb-6">
-                                            <h4 className="font-semibold text-lg mb-3">Datos de Envío</h4>
+                                            <h4 className="font-semibold text-lg mb-3">Datos de Env\u00edo</h4>
                                             <div className="space-y-4">
                                                 <div>
                                                     <label className="block text-sm font-medium mb-1">Nombre Completo *</label>
@@ -439,30 +776,30 @@
                                                         name="nombre"
                                                         value={shippingData.nombre}
                                                         onChange={handleInputChange}
-                                                        className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-gray-900"
+                                                        className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                                                         required
                                                     />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-sm font-medium mb-1">Teléfono *</label>
+                                                    <label className="block text-sm font-medium mb-1">Tel\u00e9fono *</label>
                                                     <input
                                                         type="tel"
                                                         name="telefono"
                                                         value={shippingData.telefono}
                                                         onChange={handleInputChange}
-                                                        className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-gray-900"
+                                                        className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                                                         required
                                                     />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-sm font-medium mb-1">Dirección Completa *</label>
+                                                    <label className="block text-sm font-medium mb-1">Direcci\u00f3n Completa *</label>
                                                     <input
                                                         type="text"
                                                         name="direccion"
                                                         value={shippingData.direccion}
                                                         onChange={handleInputChange}
-                                                        className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-gray-900"
-                                                        placeholder="Calle, número, apartamento, etc."
+                                                        className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
+                                                        placeholder="Calle, n\u00famero, apartamento, etc."
                                                         required
                                                     />
                                                 </div>
@@ -474,7 +811,7 @@
                                                             name="ciudad"
                                                             value={shippingData.ciudad}
                                                             onChange={handleInputChange}
-                                                            className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-gray-900"
+                                                            className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                                                             required
                                                         />
                                                     </div>
@@ -485,7 +822,7 @@
                                                             name="departamento"
                                                             value={shippingData.departamento}
                                                             onChange={handleInputChange}
-                                                            className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-gray-900"
+                                                            className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                                                             required
                                                         />
                                                     </div>
@@ -496,7 +833,7 @@
                                                         name="notas"
                                                         value={shippingData.notas}
                                                         onChange={handleInputChange}
-                                                        className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-gray-900"
+                                                        className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                                                         rows="3"
                                                         placeholder="Indicaciones especiales para la entrega..."
                                                     />
@@ -504,39 +841,51 @@
                                             </div>
                                         </div>
 
-                                        {/* Información de pago */}
+                                        {/* Payment Info */}
                                         <div className="mb-6">
-                                            <h4 className="font-semibold text-lg mb-3">Información de Pago</h4>
-                                            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                                                <p className="font-semibold mb-2">Realiza tu transferencia a:</p>
-                                                <div className="space-y-2">
-                                                    <div className="flex items-center justify-between bg-white rounded p-3">
-                                                        <div>
-                                                            <p className="font-semibold text-purple-600">NEQUI</p>
-                                                            <p className="text-2xl font-bold">3216030376</p>
-                                                        </div>
-                                                        <button
-                                                            onClick={() => {
-                                                                navigator.clipboard.writeText('3216030376');
-                                                                alert('¡Número copiado!');
-                                                            }}
-                                                            className="text-sm bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
-                                                        >
-                                                            Copiar
-                                                        </button>
+                                            <h4 className="font-semibold text-lg mb-3">Informaci\u00f3n de Pago</h4>
+                                            <div className="bg-brand-50 border border-brand-200 rounded-xl p-4">
+                                                <p className="font-semibold mb-3">Realiza tu transferencia a:</p>
+                                                <div className="bg-white rounded-lg p-4 flex items-center justify-between">
+                                                    <div>
+                                                        <p className="font-semibold text-purple-600 text-sm">NEQUI</p>
+                                                        <p className="text-2xl font-bold text-gray-900">321 603 0376</p>
                                                     </div>
+                                                    <button
+                                                        onClick={() => {
+                                                            navigator.clipboard.writeText('3216030376');
+                                                            showToast('N\u00famero copiado al portapapeles');
+                                                        }}
+                                                        className="text-sm bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition font-medium"
+                                                    >
+                                                        Copiar
+                                                    </button>
                                                 </div>
-                                                <p className="text-sm text-amber-800 mt-3">
-                                                    💡 Después de realizar la transferencia, haz clic en el botón de WhatsApp para enviarnos el comprobante y confirmar tu pedido.
+                                                <p className="text-sm text-brand-800 mt-3">
+                                                    Despu\u00e9s de realizar la transferencia, haz clic en el bot\u00f3n de WhatsApp para enviarnos el comprobante y confirmar tu pedido.
                                                 </p>
                                             </div>
                                         </div>
 
-                                        {/* Botón de WhatsApp */}
+                                        {/* WhatsApp Button */}
                                         <button
                                             onClick={handleWhatsAppClick}
                                             disabled={!shippingData.nombre || !shippingData.telefono || !shippingData.direccion || !shippingData.ciudad || !shippingData.departamento}
-                                            className="w-full bg-green-500 text-white py-4 rounded-lg hover:bg-green-600 transition text-lg font-semibold flex items-center justify-center gap-2 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                                            className="w-full bg-green-500 text-white py-4 rounded-xl hover:bg-green-600 transition text-lg font-semibold flex items-center justify-center gap-3 disabled:bg-gray-300 disabled:cursor-not-allowed shadow-md"
                                         >
-                                            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612
+                                            <WhatsAppIcon />
+                                            Confirmar por WhatsApp
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </>
+                    )}
+                </div>
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
